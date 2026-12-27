@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>粒子编辑器</title>
+  <link rel="stylesheet" href="./css/app.css?v=3">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">粒子编辑器 <span>Creator 3.8 ParticleSystem2D</span></div>
+    <div class="toolbar">
+      <button id="btn-open">打开</button>
+      <button id="btn-save">保存</button>
+      <button id="btn-save-as">另存为</button>
+      <button id="btn-export-png">导出贴图</button>
+      <span class="sep"></span>
+      <label>分辨率
+        <select id="resolution">
+          <option value="750x1334">750x1334 iPhone</option>
+          <option value="640x1136">640x1136</option>
+          <option value="720x1280">720x1280</option>
+          <option value="1080x1920">1080x1920</option>
+          <option value="1280x720">1280x720</option>
+          <option value="1920x1080">1920x1080</option>
+          <option value="960x640">960x640</option>
+        </select>
+      </label>
+      <div class="scale-btns">
+        <button data-scale="0.35">S</button>
+        <button data-scale="0.5" class="active">M</button>
+        <button data-scale="0.75">L</button>
+      </div>
+      <label class="inline"><input type="checkbox" id="toggle-grid" checked> 网格</label>
+      <label>间距 <input type="range" id="grid-size" min="20" max="160" step="10" value="80"></label>
+    </div>
+    <div class="status" id="status">就绪</div>
+  </header>
+
+  <main class="layout">
+    <section class="preview-pane">
+      <div class="preview-meta">
+        <span id="canvas-label">750x1334</span>
+        <span>坐标 <b id="emitter-pos">0 0</b></span>
+        <span>粒子 <b id="particle-count">0</b></span>
+        <span>状态 <b id="emitter-active">true</b></span>
+      </div>
+      <div class="canvas-wrap" id="canvas-wrap">
+        <canvas id="preview"></canvas>
+        <canvas id="overlay"></canvas>
+      </div>
+      <div class="preview-tools">
+        <label>背景色 <input type="color" id="bg-color" value="#000000"></label>
+        <button id="btn-bg-image">背景图</button>
+        <button id="btn-bg-clear">清除背景</button>
+        <button id="btn-reset">重置发射</button>
+        <button id="btn-snapshot">快照</button>
+        <span id="snapshots"></span>
+      </div>
+    </section>
+
+    <aside class="side-pane">
+      <div class="slots" id="slots"></div>
+      <nav class="tabs">
+        <button data-tab="template" class="active">模板</button>
+        <button data-tab="shape">外观</button>
+        <button data-tab="motion">运动</button>
+        <button data-tab="export">导入导出</button>
+      </nav>
+
+      <section class="tab-panel active" id="tab-template">
+        <div id="template-list"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-shape">
+        <h3>贴图</h3>
+        <div class="textures" id="textures"></div>
+        <button id="btn-upload-tex">上传贴图</button>
+        <div class="tex-preview"><img id="current-tex" alt="当前贴图"></div>
+
+        <h3>混合模式</h3>
+        <div class="blend-row">
+          <button data-blend="add">叠加</button>
+          <button data-blend="normal">正常</button>
+          <button data-blend="soft">柔光</button>
+          <button data-blend="linear">线性减淡</button>
+          <button data-blend="screen">滤色</button>
+          <button data-blend="multiply">正片叠底</button>
+        </div>
+        <div class="blend-custom">
+          <label>SRC
+            <select id="blend-src"></select>
+          </label>
+          <label>DST
+            <select id="blend-dst"></select>
+          </label>
+        </div>
+
+        <h3>起始外观</h3>
+        <div class="color-preview" id="start-color-preview"></div>
+        <div id="shape-start"></div>
+        <h3>结束外观</h3>
+        <div class="color-preview" id="end-color-preview"></div>
+        <div id="shape-end"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-motion">
+        <div class="mode-switch">
+          <button id="mode-gravity" class="active">GRAVITY</button>
+          <button id="mode-radius">RADIUS</button>
+        </div>
+        <div class="creator-props">
+          <label>PositionType
+            <select id="position-type">
+              <option value="0">FREE</option>
+              <option value="1">RELATIVE</option>
+              <option value="2">GROUPED</option>
+            </select>
+          </label>
+          <label id="rotation-is-dir-wrap" class="inline"><input type="checkbox" id="rotation-is-dir"> RotationIsDir</label>
+        </div>
+        <div id="motion-common"></div>
+        <div id="pane-gravity">
+          <div class="pads">
+            <div>
+              <div class="pad-label">角度 / 速度 <span id="pad-angle-label"></span></div>
+              <canvas id="pad-angle" width="180" height="180"></canvas>
+            </div>
+            <div>
+              <div class="pad-label">发射区域 <span id="pad-area-label"></span></div>
+              <canvas id="pad-area" width="180" height="180"></canvas>
+            </div>
+            <div>
+              <div class="pad-label">重力 <span id="pad-grav-label"></span></div>
+              <canvas id="pad-grav" width="180" height="180"></canvas>
+            </div>
+          </div>
+          <div id="motion-gravity"></div>
+        </div>
+        <div id="pane-radius" class="hidden">
+          <div id="motion-radius"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-export">
+        <p class="hint">按 Creator 3.8 ParticleSystem2D 读写 plist。导入时发射器位置沿用当前预览坐标，与引擎使用节点位置的方式一致。</p>
+        <label class="block">纹理文件名
+          <input type="text" id="texture-filename" value="particle_texture.png">
+        </label>
+        <label class="inline"><input type="checkbox" id="embed-texture" checked> 在 plist 中嵌入纹理数据</label>
+        <div class="export-actions">
+          <button id="btn-apply-plist">从文本应用</button>
+          <button id="btn-copy-plist">复制 Plist</button>
+        </div>
+        <textarea id="plist-text" spellcheck="false"></textarea>
+      </section>
+    </aside>
+  </main>
+
+  <script src="./js/plist.js?v=3"></script>
+  <script src="./js/particle.js?v=3"></script>
+  <script src="./js/templates.js?v=3"></script>
+  <script src="./js/app.js?v=3"></script>
+</body>
+</html>

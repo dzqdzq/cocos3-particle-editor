@@ -1,0 +1,15 @@
+{
+  "name": "particle-editor",
+  "version": "0.1.0",
+  "description": "Electron 粒子编辑器，对齐 Cocos Creator 3.8 ParticleSystem2D + plist",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.2.1"
+  }
+}
